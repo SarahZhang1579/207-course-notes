@@ -20,26 +20,75 @@ hide empty members
 ' (Putting the parent/interface on the LEFT of the arrow keeps it on top, which
 '  is the convention used in these notes.)
 
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isAvailable() : boolean
+}
+
 abstract class Item {
-  - title : String
-  - catalogueNumber : String
+  # catalogueNumber : String
+  # title : String
   + getTitle() : String
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+class ReferenceItem {
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book {
+  - loanPeriodDays : int = 21
+  + getLoanPeriodDays() : int
+  + isAvailable() : boolean
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class DVD {
+  - loanPeriodDays : int = 7
+  + getLoanPeriodDays() : int
+  + isAvailable() : boolean
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+abstract class User {
+  # userId : String
+  # name : String
+  + login(id : String) : boolean
+}
 
-' TODO: add the arrows between all of your types.
+class Member {
+  - lateFeeBalance : double
+  + placeHold(item : Borrowable) : Hold
+  + waiveFees() : void
+}
+
+class Librarian {
+  + addItem(library : Library, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold {
+  - placedDate : LocalDate
+}
+
+class Loan {
+  - checkoutDate : LocalDate
+  - dueDate : LocalDate
+  + isOverdue() : boolean
+}
+
+class Library {
+  - items : List<Item>
+  - users : List<User>
+  + addItem(item : Item) : void
+  + checkout(member : Member, item : Borrowable) : Loan
+}
+
+' Inheritance & Realization
+Item <|-- ReferenceItem
+Item <|-- Book
+Item <|-- DVD
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+User <|-- Member
+User <|-- Librarian
 
 @enduml
